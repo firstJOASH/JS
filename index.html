@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Information System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --danger: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f0f2f5;
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .user-form {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+        }
+        
+        .btn-danger:hover {
+            background-color: #d1144a;
+        }
+        
+        .users-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .user-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+        
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .user-card h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .user-info {
+            margin-bottom: 8px;
+            display: flex;
+        }
+        
+        .user-info .label {
+            font-weight: 500;
+            min-width: 100px;
+            color: #666;
+        }
+        
+        .user-actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+        
+        .delete-btn {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .delete-btn:hover {
+            text-decoration: underline;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>User Information System</h1>
+        
+        <div class="user-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="number" id="age" placeholder="Enter age">
+                </div>
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender">
+                        <option value="">Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                        <option value="Prefer not to say">Prefer not to say</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="qualification">Qualification</label>
+                    <input type="text" id="qualification" placeholder="Enter qualification">
+                </div>
+            </div>
+            <button id="addUserBtn" class="btn">Add User</button>
+        </div>
+        
+        <div id="userContainer" class="users-container">
+            <!-- Users will be displayed here -->
+            <div class="empty-state">No users added yet. Add your first user above!</div>
+        </div>
+    </div>
+
+    <script>
+        // DOM elements
+        const userContainer = document.getElementById('userContainer');
+        const addUserBtn = document.getElementById('addUserBtn');
+        const nameInput = document.getElementById('name');
+        const ageInput = document.getElementById('age');
+        const genderInput = document.getElementById('gender');
+        const qualificationInput = document.getElementById('qualification');
+        
+        // Users array
+        let users = [];
+        
+        // Add user function
+        function addUser() {
+            const name = nameInput.value.trim();
+            const age = ageInput.value.trim();
+            const gender = genderInput.value;
+            const qualification = qualificationInput.value.trim();
+            
+            // Validation
+            if (!name || !age || !gender || !qualification) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            if (isNaN(age)) {
+                alert('Age must be a number');
+                return;
+            }
+            
+            // Create new user
+            const newUser = {
+                id: Date.now(), // Unique ID for deletion
+                name,
+                age,
+                gender,
+                qualification
+            };
+            
+            // Add to array
+            users.push(newUser);
+            
+            // Update display
+            displayUsers();
+            
+            // Clear form
+            nameInput.value = '';
+            ageInput.value = '';
+            genderInput.value = '';
+            qualificationInput.value = '';
+            
+            // Focus back to name field
+            nameInput.focus();
+        }
+        
+        // Delete user function
+        function deleteUser(id) {
+            users = users.filter(user => user.id !== id);
+            displayUsers();
+        }
+        
+        // Display users function
+        function displayUsers() {
+            if (users.length === 0) {
+                userContainer.innerHTML = '<div class="empty-state">No users added yet. Add your first user above!</div>';
+                return;
+            }
+            
+            userContainer.innerHTML = '';
+            
+            users.forEach(user => {
+                const userCard = document.createElement('div');
+                userCard.className = 'user-card';
+                userCard.innerHTML = `
+                    <h3>${user.name}</h3>
+                    <div class="user-info">
+                        <span class="label">Age:</span>
+                        <span>${user.age}</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="label">Gender:</span>
+                        <span>${user.gender}</span>
+                    </div>
+                    <div class="user-info">
+                        <span class="label">Qualification:</span>
+                        <span>${user.qualification}</span>
+                    </div>
+                    <div class="user-actions">
+                        <button class="delete-btn" onclick="deleteUser(${user.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </div>
+                `;
+                userContainer.appendChild(userCard);
+            });
+        }
+        
+        // Event listeners
+        addUserBtn.addEventListener('click', addUser);
+        
+        // Allow form submission with Enter key
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    addUser();
+                }
+            });
+        });
+    </script>
+    
+    <!-- Font Awesome for trash icon -->
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+</body>
+</html>
